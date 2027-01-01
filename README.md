@@ -11,6 +11,9 @@ make -j`nproc`
 
 # Symlink config to use precalculated calibration:
 ln -s ../config.json config.json
+
+# Only needed for --destripe on:
+ln -s ../destripe.json destripe.json
 ```
 
 Usage:
@@ -30,6 +33,23 @@ Usage:
 # Optionally you can use the generated cbor to load the result back to satdump 
 
 ```
+
+### Destriping (optional)
+
+`--destripe on` removes the fixed vertical stripes of the VIS sensors before the channels are aligned:
+
+```sh
+./rdas_aligner -s L3 -d <live-output-directory> -m generate --destripe on
+```
+
+- The default is `off`. The original images are only read, the correction ends up in the aligned product.
+- `destripe.json` has to be in the folder the program runs in, just like `config.json`.
+- **Tables are only available for Elektro-L3 (`-s L3`).** Other satellites have other sensors and need their own tables.
+- **The program does not check whether the images really come from the selected satellite.** Make sure that `-s` is correct,
+  otherwise the wrong tables are applied and add stripes.
+- The tables were measured with receptions from December 2026. After the satellite's seasonal 180-degree rotation in spring
+  they have to be checked again and may have to be measured again.
+- Only complete, original SatDump output is accepted. Images that were already destriped are refused.
 
 ## Example outputs
 

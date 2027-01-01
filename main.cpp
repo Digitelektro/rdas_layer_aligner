@@ -4,10 +4,12 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/opencv.hpp>
+#include <optional>
 #include <thread>
 #include <tuple>
 
 #include "configstorage.h"
+#include "destripe.h"
 #include "imageproc.h"
 #include "opencv2/core/ocl.hpp"
 #include "parameterparser.h"
@@ -231,6 +233,15 @@ int main(int argc, char** argv) {
 
   Config config("./config.json");
 
+  // Optional, the tables are loaded first so that a missing one is reported right away
+  std::optional<Destripe> destripe;
+  if (parameters.getDestripe()) {
+    if (parameters.getMode() == ParameterParser::Mode::cCalibrate) {
+      throw std::runtime_error("--destripe on only works in generate mode");
+    }
+    destripe.emplace("./destripe.json", parameters.getSatellite());
+  }
+
   // - Calibration mode -
   // Gets the affines for both channels (2 & 3) to overlay them over ch1 with the best overlap
 
@@ -296,6 +307,10 @@ int main(int argc, char** argv) {
   VIS1_channels.push_back(VIS1_ch2);
   VIS1_channels.push_back(VIS3_ch3);
 
+  if (destripe) {
+    destripe->apply(parameters.getSatellite() + "VIS1", VIS1_channels);
+  }
+
   alignChannels(config, parameters.getSatellite() + "VIS1", VIS1_channels, VIS1_alignedChannels);
 
 
@@ -310,6 +325,10 @@ int main(int argc, char** argv) {
   VIS2_channels.push_back(VIS2_ch1);
   VIS2_channels.push_back(VIS2_ch2);
   VIS2_channels.push_back(VIS2_ch3);
+
+  if (destripe) {
+    destripe->apply(parameters.getSatellite() + "VIS2", VIS2_channels);
+  }
 
   alignChannels(config, parameters.getSatellite() + "VIS2", VIS2_channels, VIS2_alignedChannels);
 

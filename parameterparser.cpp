@@ -8,11 +8,17 @@ ParameterParser::ParameterParser() {
   mSettingsList.push_back(ParameterData("--mode", "-m", "calibrate|generate (default:generate)"));
   mSettingsList.push_back(ParameterData("--directory", "-d", "Live input directory"));
   mSettingsList.push_back(ParameterData("--nc", "-n", "Output NC image (optional)"));
+  mSettingsList.push_back(ParameterData("--destripe", "", "on|off, remove the vertical sensor stripes (default:off)"));
 }
 
 void ParameterParser::parseArgs(int argc, char** argv) {
   for (int i = 1; i < (argc - 1); i += 2) {
     mArgs.insert(std::make_pair(argv[i], argv[i + 1]));
+  }
+
+  // A trailing --destripe has no value and would be ignored silently
+  if (argc > 1 && std::string(argv[argc - 1]) == "--destripe") {
+    throw std::runtime_error("--destripe needs a value (on|off)");
   }
 }
 
@@ -82,6 +88,19 @@ std::filesystem::path ParameterParser::getRDASDirectory() const {
   }
 
   return path;
+}
+
+bool ParameterParser::getDestripe() const {
+  if (!mArgs.count("--destripe")) {
+    return false;
+  }
+
+  const std::string& value = mArgs.at("--destripe");
+  if (value != "on" && value != "off") {
+    throw std::runtime_error("Invalid destripe parameter given (on|off)");
+  }
+
+  return value == "on";
 }
 
 std::filesystem::path ParameterParser::outputPath() const {

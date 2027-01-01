@@ -30,6 +30,7 @@ public: // getters
   std::string getSatellite() const;
   std::filesystem::path getRDASDirectory() const;
   std::filesystem::path outputPath() const;
+  bool getDestripe() const;
 
 private:
   std::map<std::string, std::string> mArgs;
